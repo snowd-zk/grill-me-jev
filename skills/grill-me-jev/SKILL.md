@@ -1,26 +1,26 @@
 ---
 name: grill-me-jev
 description: >-
-  TypeSafe AI (Jev System One) 결합형 인터랙티브 기획/설계 인터뷰 스킬.
+  TypeSafe AI (Jev System One: jev-1.13.0) 결합형 인터랙티브 기획/설계 인터뷰 스킬.
   시스템 내장 /grill-me의 한계(미선택 옵션 소멸, 추천 근거 부족, 대안 탐색 불가)를 극복하여
   1) 모든 선택지 채팅창 및 decision_records.md 아티팩트 영구 기록(Double Archiving),
-  2) Jev를 통한 각 옵션별 보정 확률/신뢰도/트레이드오프 사전 평가,
+  2) Jev 1.13 최신 규격을 통한 각 옵션별 보정 확률/신뢰도/트레이드오프 사전 평가 (Context Rot 방지 및 Fan-out 최적화),
   3) 인터뷰 완료 후 What-If 대안 시뮬레이션 및 분기 롤백(Fork & Re-generate)을 제공합니다.
   /grill-me-jev, /grill-me:jev, 또는 아키텍처/기획 인터뷰 요청 시 활성화됩니다.
 ---
 
 # Grill-Me Jev (v2) — TypeSafe AI 결합형 의사결정 수렴 스킬
 
-`grill-me-jev`는 Antigravity의 기존 인터랙티브 인터뷰(`ask_question`)에 **TypeSafe AI의 Jev (System One)** 초고속 정형 판단 모델과 **What-If 의사결정 트리 브랜칭**을 결합한 차세대 설계 인터뷰 시스템입니다.
+`grill-me-jev`는 Antigravity의 기존 인터랙티브 인터뷰(`ask_question`)에 **TypeSafe AI의 Jev (`jev-1.13.0` / `jev-latest`)** 초고속 정형 판단 모델과 **What-If 의사결정 트리 브랜칭**을 결합한 차세대 설계 인터뷰 시스템입니다.
 
 ---
 
 ## 1. 기존 grill-me 대비 4대 핵심 개선점
 
-| 비교 항목 | 기존 grill-me (V1) | grill-me-jev (V2) |
+| 비교 항목 | 기존 grill-me (V1) | 🔥 grill-me-jev (V2) |
 |---|---|---|
 | **선택지 보존** | 답변 제출 즉시 미선택 옵션 접힘/소멸 | **채팅 본문 + `decision_records.md` 아티팩트 영구 기록 (Double Archiving)** |
-| **추천 신뢰도** | 단순 텍스트 `(Recommended)` 표기 | **Jev 초고속 평가(보정 확률 % 및 신뢰도 점수)** |
+| **추천 신뢰도** | 단순 텍스트 `(Recommended)` 표기 | **Jev 1.13 초고속 평가(보정 확률 % 및 신뢰도 점수)** |
 | **사용자 고민 경감** | 옵션별 리스크/트레이드오프 파악 어려움 | **Jev 의사결정 가이드 카드(추천 사유·리스크 브리핑)** |
 | **사후 대안 탐색** | 결과물 불만족 시 이전 분기 추적 불가 | **What-If 가상 시뮬레이션 & 특정 분기 즉시 롤백(Fork & Re-generate)** |
 
@@ -30,7 +30,7 @@ description: >-
 
 ```mermaid
 flowchart TD
-    Q_GEN["1. 설계/기획 질문 & 선택지 도출"] --> JEV_EVAL["2. typesafe_evaluate 백그라운드 호출 (0.3s)<br/>(각 옵션별 보정 확률, 신뢰도, 트레이드오프 산출)"]
+    Q_GEN["1. 설계/기획 질문 & 선택지 도출"] --> JEV_EVAL["2. typesafe_evaluate 백그라운드 호출 (0.3s)<br/>(Jev 1.13: 보정 확률, 신뢰도, 트레이드오프 산출)"]
     JEV_EVAL --> CHAT_LOG["3. 채팅 본문에 [Jev Decision Guide] 카드 선제 출력<br/>(모든 옵션 A, B, C, D 상세 및 추천 확률 명시)"]
     CHAT_LOG --> ARTIFACT_SYNC["4. decision_records.md 아티팩트에 질문 및 후보군 기록"]
     ARTIFACT_SYNC --> ASK_USER["5. ask_question 모달 호출 (Jev 확률 반영 옵션)"]
@@ -48,33 +48,44 @@ flowchart TD
 
 ---
 
-## 3. 세부 단계별 실행 지침
+## 3. 세부 단계별 실행 지침 (Jev 1.13 최적화 규격)
 
 ### [1단계] Jev System One 사전 평가 (`typesafe_evaluate`)
 질문과 2개 이상의 선택지 후보를 구성한 후, `ask_question`을 띄우기 직전에 `typesafe_evaluate` MCP 도구를 호출합니다.
 
+> ⚠️ **Context Rot 방지 지침**:
+> `state`에 전체 대화나 무관한 코드를 그대로 주입하지 마십시오. 현재 판단에 필요한 `target_goal`, `constraints`, `tech_stack` 중심의 정제된 JSON 객체로 전달합니다.
+
 ```json
 {
-  "state": "현재 프로젝트 컨텍스트, 요구사항, 설계 목표",
+  "model": "jev-latest",
+  "state": {
+    "project": "ST Trading Platform",
+    "goal": "투자자와 운영사 간의 실시간 정산 시연",
+    "constraints": "데모 발표 시간 3분, 가독성 최우선"
+  },
   "questions": {
-    "arch_choice": {
+    "ui_persona": {
       "type": "choice",
-      "instructions": "현재 요구사항에 가장 적합하고 안정적인 아키텍처 옵션을 선택하고 확률을 산출하시오.",
+      "instructions": "주어진 데모 목표와 제약 조건에 가장 적합한 UI 구성 방식을 선택하시오.",
       "criteria": {
-        "opt_a": "옵션 A의 상세 설명 및 접근법",
-        "opt_b": "옵션 B의 상세 설명 및 접근법",
-        "opt_c": "옵션 C의 상세 설명 및 접근법"
+        "dual_view": "2단 듀얼 뷰: 모바일 MTS와 사내 포털을 한 화면에 나란히 배치하여 실시간 동기화 시연",
+        "single_mobile": "모바일 단독 뷰: 투자자 화면에만 집중하여 직관성 극대화",
+        "single_portal": "사내 포털 단독 뷰: 증권사 정산 워크플로에만 집중"
       }
     }
   }
 }
 ```
 
+> 💡 **Tip (Speculative Fan-out)**:  
+> 연속되는 질문(예: 화면 뷰 + 비즈니스 시나리오)이 미리 정의 가능한 경우, 단일 `typesafe_evaluate` 호출에 여러 질문을 한 번에 묶어 요청하면 State 수신이 1회로 통합되어 레이턴시가 크게 단축됩니다.
+
 ### [2단계] 채팅창 전체 옵션 선제 브리핑 (Options Pre-print)
 Antigravity 모달(`ask_question`)이 닫힌 뒤에도 모든 대안이 영구 보존되도록, **모달 호출 직전 채팅 마크다운으로 모든 선택지를 브리핑**합니다:
 
 > **📋 [Q1. 화면 중심 페르소나 설정]**  
-> ⚡ **Jev System 1 사전 평가 결과**:
+> ⚡ **Jev System 1 사전 평가 결과 (jev-1.13.0)**:
 > - **옵션 A (Jev 78% 추천)**: 2단 듀얼 뷰 (투자자 MTS + 증권사 포털)  
 >   - *장점*: 실시간 청약-정산 연동 시연 효과 극대화  
 >   - *고려사항*: 반응형 레이아웃 및 상태 동기화 구현 복잡도 증가  
@@ -105,7 +116,7 @@ Jev의 확률 정보를 접목하여 옵션을 구성하고 질문을 던집니�
 ```markdown
 # 🏛️ Architecture Decision Records (Grill-Me Jev)
 
-| 번호 | 질문 | 최종 채택 (Selected) | 검토된 대안 (Unselected Alternatives) | 채택 사유 및 트레이드오프 |
+| 번호 | 질문 | 최종 채택 (Selected) | 검토된 대안 (Unselected Alternatives) | Jev 평가 & 채택 사유 |
 |:---:|:---|:---|:---|:---|
 | **Q1** | 화면 페르소나 설정 | **2단 듀얼 뷰** (78%) | • 투자자 단독 뷰 (22%)<br/>• 사내 포털 단독 뷰 (0%) | 증권사 승인 프로세스를 실시간 체감하기 위해 듀얼 뷰 채택 |
 | **Q2** | 비즈니스 스토리라인 | **전주기 라이프사이클** (85%) | • 단기 공모 청약 집중형 (15%) | 토큰증권 특유의 분기 배당 정산 매력을 강조 |

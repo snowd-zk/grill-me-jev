@@ -1,11 +1,12 @@
-# 🔥 grill-me-jev
+# 🔥 grill-me-jev (v1.1)
 
-> **TypeSafe AI (Jev System One) 결합형 차세대 의사결정 수렴 스킬**  
+> **TypeSafe AI (Jev System One: `jev-1.13.0`) 결합형 차세대 의사결정 수렴 스킬**  
 > *“LLM이 질문을 던지고, Jev가 0.3초 만에 판단하며, 탈락한 선택지는 영구 보존된다.”*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Platform: Antigravity](https://img.shields.io/badge/Platform-Google%20Antigravity-4285F4.svg)](https://antigravity.google)
-[![Model: TypeSafe Jev](https://img.shields.io/badge/Model-Jev%20System%20One-0866F5.svg)](https://typesafe.ai)
+[![Model: TypeSafe Jev](https://img.shields.io/badge/Model-Jev%201.13.0-0866F5.svg)](https://typesafe.ai)
+[![Version: 1.1.0](https://img.shields.io/badge/Release-v1.1.0-green.svg)](https://github.com/snowd-zk/grill-me-jev)
 
 ---
 
@@ -24,12 +25,13 @@ Google Antigravity의 내장 `/grill-me` 인터뷰는 아키텍처 설계와 기
 
 ---
 
-## ✨ 핵심 차별점 & 주요 기능
+## ✨ 핵심 차별점 & 주요 기능 (v1.1 업데이트 반영)
 
-| 비교 항목 | 기존 내장 `/grill-me` (V1) | 🔥 `grill-me-jev` (V2) |
+| 비교 항목 | 기존 내장 `/grill-me` (V1) | 🔥 `grill-me-jev` (V2 / v1.1) |
 |---|---|---|
 | **미선택 옵션 보존** | 제출 즉시 접히거나 증발 | **채팅창 선제 브리핑 + `decision_records.md` 아티팩트 영구 기록 (Double Archiving)** |
-| **추천 근거 & 객관성** | 주관적 `(Recommended)` 표기 | **TypeSafe Jev (System 1) 0.3초 초고속 평가 (보정 확률 %, 신뢰도 점수)** |
+| **추천 근거 & 객관성** | 주관적 `(Recommended)` 표기 | **TypeSafe Jev (`jev-1.13.0`) 0.3초 평가 (보정 확률 %, 신뢰도 점수)** |
+| **성능 & 효율 최적화** | 단일 질문 턴마다 LLM 재추론 | **Context Rot 방지(정제된 State 주입) & 추론적 팬아웃(Speculative Fan-out 일괄 패킹)** |
 | **사용자 고민 경감** | 트레이드오프 파악 어려움 | **[Jev Decision Guide] 카드 (장단점·리스크 3줄 브리핑)** |
 | **사후 대안 탐색** | 단방향 진행 (되돌리기 불가) | **What-If 가상 시뮬레이션 & 특정 분기 즉시 롤백 (Fork & Re-generate)** |
 
@@ -39,7 +41,7 @@ Google Antigravity의 내장 `/grill-me` 인터뷰는 아키텍처 설계와 기
 
 ```mermaid
 flowchart TD
-    Q_START["1. 인터뷰 질문 & 후보군(A, B, C) 도출"] --> JEV_CALL["2. typesafe_evaluate MCP 백그라운드 호출 (0.3s)<br/>(Jev System 1: 보정 확률 %, 신뢰도, 트레이드오프 평가)"]
+    Q_START["1. 인터뷰 질문 & 후보군(A, B, C) 도출"] --> JEV_CALL["2. typesafe_evaluate MCP 백그라운드 호출 (0.3s)<br/>(Jev 1.13: 보정 확률 %, 신뢰도, 트레이드오프 평가)"]
     JEV_CALL --> PRE_PRINT["3. 채팅창에 [Jev 의사결정 가이드] 선제 출력<br/>(모든 후보 옵션 영구 보존 카드)"]
     PRE_PRINT --> ARTIFACT["4. decision_records.md 아티팩트 실시간 생성/동기화"]
     ARTIFACT --> MODAL["5. ask_question 위젯 호출 (Jev 추천 확률 반영)"]
@@ -87,7 +89,7 @@ cd grill-me-jev
 
 ## ⚙️ 사전 준비 (Prerequisites)
 
-`grill-me-jev`는 TypeSafe AI의 **Jev (System One)** 초고속 모델을 사용합니다:
+`grill-me-jev`는 TypeSafe AI의 **Jev (System One: `jev-1.13.0`)** 초고속 모델을 사용합니다:
 
 1. **TypeSafe API 키 발급**: [typesafe.ai](https://typesafe.ai)에서 API 키를 발급받습니다.
 2. **환경변수 등록**: `~/.gemini/.env` 또는 프로젝트 루트의 `.env` 파일에 추가합니다:
@@ -114,7 +116,7 @@ Antigravity 채팅창에서 아래와 같이 입력합니다:
 `ask_question` 팝업이 뜨기 전, 마크다운 본문에 모든 선택지와 Jev 평가 결과가 선제 출력되어 **나중에도 사라지지 않습니다**:
 
 > ### 📋 [Q1. 결제 트랜잭션 정산 아키텍처]
-> ⚡ **Jev System 1 판단 가이드**:
+> ⚡ **Jev System 1 판단 가이드 (jev-1.13.0)**:
 > - **옵션 A (Jev 82% 추천)**: Kafka 기반 이벤트 드리븐 비동기 정산
 >   - *장점*: 초당 수만 건의 결제 트래픽 수용 및 장애 격리 우수
 >   - *트레이드오프*: 파이프라인 모니터링 인프라 구축 공수 필요
@@ -125,7 +127,7 @@ Antigravity 채팅창에서 아래와 같이 입력합니다:
 ### Step 3. 실시간 의사결정 레코드 (`decision_records.md`) 누적
 인터뷰가 진행되는 동안 우측 아티팩트 창에 모든 질문과 탈락한 대안들이 누적 기록됩니다:
 
-| 번호 | 질문 | 최종 채택 (Selected) | 검토된 대안 (Unselected Alternatives) | 채택 사유 및 트레이드오프 |
+| 번호 | 질문 | 최종 채택 (Selected) | 검토된 대안 (Unselected Alternatives) | Jev 평가 & 채택 사유 |
 |:---:|:---|:---|:---|:---|
 | **Q1** | 정산 아키텍처 | **Kafka 비동기 정산** (82%) | • RDBMS 동기 정산 (18%) | 고트래픽 안정성 확보를 위해 Kafka 채택 |
 
@@ -146,10 +148,10 @@ Antigravity 채팅창에서 아래와 같이 입력합니다:
 
 ```
 grill-me-jev/
-├── README.md               # 프로젝트 상세 설명서
+├── README.md               # 프로젝트 상세 설명서 (v1.1)
 ├── LICENSE                 # MIT License
 ├── install.sh              # 원클릭 자동 설치 스크립트
-├── plugin.json             # Antigravity 플러그인 메타데이터
+├── plugin.json             # Antigravity 플러그인 메타데이터 (v1.1.0)
 ├── rules/
 │   └── grill_me_jev.md     # Antigravity 에이전트 실행 규칙
 └── skills/
