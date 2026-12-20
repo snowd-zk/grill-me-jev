@@ -1,7 +1,7 @@
 {
   "name": "grill-me-jev",
-  "version": "1.1.0",
-  "description": "TypeSafe AI (Jev System One: jev-1.13.0) 결합형 차세대 인터랙티브 설계 인터뷰 스킬. 미선택 옵션 보존(Double Archiving), Jev 1.13 초고속 확률/트레이드오프 평가, Context Rot 방지, Speculative Fan-out, What-If 대안 시뮬레이션 및 분기 롤백 지원.",
+  "version": "1.2.0",
+  "description": "TypeSafe AI (Jev System One: jev-1.16.0 LTSafe) 결합형 차세대 인터랙티브 설계 인터뷰 스킬. 원자적 ask_question 호출 보장, 바쁠 때 전체 옵션 A 원클릭 일괄 진행, 미선택 옵션 이중 보존(Double Archiving), What-If 대안 시뮬레이션 및 분기 롤백 지원.",
   "author": "snowd-zk",
   "license": "MIT",
   "skills": ["skills/grill-me-jev"],
